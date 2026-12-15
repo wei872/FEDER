@@ -33,8 +33,8 @@ def load_fedef_model(
 ):
     """Load FEDER's binary segmentation model.
 
-    ``lib/Network.py`` is not part of this repository snapshot.  Restore the
-    original FEDER model file before calling this function.
+    The model definition lives in ``lib/Network.py``; it must be importable
+    from the repository root (or on ``PYTHONPATH``).
     """
 
     try:

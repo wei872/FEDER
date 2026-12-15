@@ -52,9 +52,14 @@ python Test.py  --testsize YOUR_IMAGESIZE  --pth_path YOUR_CHECKPOINTPATH  --tes
 
 The prediction results of our FEDER are stored on [Google Drive](https://drive.google.com/drive/folders/1Pho42bHiBhVR0l9KzdOFQgqLzr8mSv9e?usp=sharing) please check.
 
+## Defect segmentation + classification pipeline
 
-
-
+For textile defect data in YOLO format, `defect_pipeline/` provides a separate
+two-stage pipeline: YOLO boxes are converted into FEDER's `Imgs / GT / Edge`
+layout, FEDER is fine-tuned as a binary defect segmenter, a 19-class classifier
+is trained on defect crops, and inference labels each connected component of a
+predicted mask. See [defect_pipeline/README.md](defect_pipeline/README.md) for
+the complete command sequence from data conversion to training and testing.
 
 ## Related Works
 [Weakly-Supervised Concealed Object Segmentation with SAM-based Pseudo Labeling and Multi-scale Feature Grouping](https://arxiv.org/abs/2305.11003), arxiv 2023.
