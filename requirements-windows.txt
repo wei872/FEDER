@@ -1,0 +1,36 @@
+# Windows 10/11, Python 3.8, CUDA 11.1
+#
+# The original requirements.txt is a conda environment export (it contains
+# Linux build strings such as `libgcc-ng` and `cudatoolkit=11.1=...`) and is
+# not directly consumable by `pip`.  Use this file for a Windows pip install.
+#
+# Recommended:
+#   py -3.8 -m venv .venv
+#   .venv\Scripts\activate
+#   python -m pip install --upgrade pip
+#   pip install -r requirements-windows.txt
+#
+# PyTorch 1.8.0 + CUDA 11.1 wheels are served from the PyTorch wheel index.
+# The Visual C++ 2015-2019 Redistributable may also be required by PyTorch.
+
+--extra-index-url https://download.pytorch.org/whl/torch_stable.html
+
+torch==1.8.0+cu111
+torchvision==0.9.0+cu111
+
+numpy==1.21.5
+opencv-python==4.5.5.62
+scipy==1.7.3
+scikit-image==0.16.2
+scikit-learn==1.0.2
+Pillow==8.4.0
+matplotlib==3.5.1
+pandas==1.4.1
+h5py==3.5.0
+imageio==2.13.5
+PyYAML==6.0.0
+tqdm==4.62.3
+
+tensorboardx==2.4.1
+thop==0.0.31
+timm==0.6.7
