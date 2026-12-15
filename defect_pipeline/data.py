@@ -14,6 +14,38 @@ from torchvision import transforms
 IMAGE_SUFFIXES = {".jpg", ".jpeg", ".png", ".bmp"}
 
 
+def imread_unicode(path: str | Path, flags: int = cv2.IMREAD_COLOR):
+    """Read an image whose path may contain non-ASCII characters.
+
+    ``cv2.imread`` on Windows relies on the narrow-character Win32 API and can
+    fail for paths containing Chinese characters.  Reading the file bytes and
+    decoding them in memory avoids that limitation.
+    """
+    path = Path(path)
+    if not path.is_file():
+        return None
+    data = np.frombuffer(path.read_bytes(), dtype=np.uint8)
+    if data.size == 0:
+        return None
+    return cv2.imdecode(data, flags)
+
+
+def imwrite_unicode(path: str | Path, image: np.ndarray) -> bool:
+    """Write an image to a path that may contain non-ASCII characters."""
+    path = Path(path)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    suffix = path.suffix.lower()
+    if suffix == ".jpeg":
+        suffix = ".jpg"
+    if not suffix:
+        suffix = ".png"
+    ok, encoded = cv2.imencode(suffix, image)
+    if not ok:
+        return False
+    path.write_bytes(encoded.tobytes())
+    return True
+
+
 @dataclass
 class Box:
     x1: float
@@ -83,7 +115,7 @@ def load_example(
     """Load an image and its YOLO boxes as pixel-coordinate ``Box`` objects."""
 
     image_path = Path(image_path)
-    image = cv2.imread(str(image_path), cv2.IMREAD_COLOR)
+    image = imread_unicode(image_path, cv2.IMREAD_COLOR)
     if image is None:
         raise FileNotFoundError(f"cannot read image: {image_path}")
 
@@ -147,8 +179,7 @@ def mask_to_edge(mask: np.ndarray) -> np.ndarray:
 def write_mask(path: str | Path, mask: np.ndarray) -> None:
     path = Path(path)
     path.parent.mkdir(parents=True, exist_ok=True)
-    ok = cv2.imwrite(str(path), mask)
-    if not ok:
+    if not imwrite_unicode(path, mask):
         raise OSError(f"failed to write mask: {path}")
 
 
@@ -268,7 +299,7 @@ class CropDataset(Dataset):
 
     def __getitem__(self, index: int):
         record = self.records[index]
-        image = cv2.imread(str(record.image_path), cv2.IMREAD_COLOR)
+        image = imread_unicode(record.image_path, cv2.IMREAD_COLOR)
         if image is None:
             raise FileNotFoundError(f"cannot read image: {record.image_path}")
         pil_image = crop_to_pil(

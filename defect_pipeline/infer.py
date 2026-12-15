@@ -13,7 +13,7 @@ import torch.nn.functional as F
 from PIL import Image
 from torchvision import transforms
 
-from .data import crop_to_pil
+from .data import crop_to_pil, imread_unicode, imwrite_unicode
 from .model import build_classifier
 
 
@@ -65,7 +65,7 @@ def segment_image(
 ):
     """Run FEDER's binary segmentation head and return a 0/255 mask."""
 
-    image = cv2.imread(str(image_path), cv2.IMREAD_COLOR)
+    image = imread_unicode(image_path, cv2.IMREAD_COLOR)
     if image is None:
         raise FileNotFoundError(f"cannot read image: {image_path}")
     height, width = image.shape[:2]
@@ -234,7 +234,8 @@ def visualize(
 
     out_path = Path(out_path)
     out_path.parent.mkdir(parents=True, exist_ok=True)
-    cv2.imwrite(str(out_path), overlay)
+    if not imwrite_unicode(out_path, overlay):
+        raise OSError(f"failed to write visualization: {out_path}")
 
 
 def parse_args() -> argparse.Namespace:
@@ -263,7 +264,7 @@ def main() -> None:
         raise RuntimeError("provide --mask or --fedef-checkpoint")
 
     if args.mask is not None:
-        mask = cv2.imread(str(args.mask), cv2.IMREAD_GRAYSCALE)
+        mask = imread_unicode(args.mask, cv2.IMREAD_GRAYSCALE)
         if mask is None:
             raise FileNotFoundError(f"cannot read mask: {args.mask}")
     else:
@@ -276,7 +277,7 @@ def main() -> None:
             device=device,
         )
 
-    image = cv2.imread(str(args.image), cv2.IMREAD_COLOR)
+    image = imread_unicode(args.image, cv2.IMREAD_COLOR)
     if image is None:
         raise FileNotFoundError(f"cannot read image: {args.image}")
 

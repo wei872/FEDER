@@ -9,6 +9,15 @@ import torch
 import cv2
 
 
+def imread_unicode(path, flags=cv2.IMREAD_COLOR):
+    """Read an image whose path may contain non-ASCII characters."""
+    with open(path, 'rb') as f:
+        data = f.read()
+    if not data:
+        return None
+    return cv2.imdecode(np.frombuffer(data, dtype=np.uint8), flags)
+
+
 
 # several data augumentation strategies
 def cv_random_flip(img, label, edge):
@@ -91,9 +100,12 @@ def randomPeper(img):
 class PolypObjDataset(data.Dataset):
     def __init__(self, image_root, gt_root, edge_root, trainsize):
         self.trainsize = trainsize
-        self.images = [image_root + f for f in os.listdir(image_root) if f.endswith('.jpg')]
-        self.gts = [gt_root + f for f in os.listdir(gt_root) if f.endswith('.jpg') or f.endswith('.png')]
-        self.edges = [edge_root + f for f in os.listdir(edge_root) if f.endswith('.jpg') or f.endswith('.png')]
+        self.images = [image_root + f for f in os.listdir(image_root)
+                       if f.lower().endswith((".jpg", ".jpeg", ".png", ".bmp"))]
+        self.gts = [gt_root + f for f in os.listdir(gt_root)
+                    if f.lower().endswith((".jpg", ".jpeg", ".png"))]
+        self.edges = [edge_root + f for f in os.listdir(edge_root)
+                      if f.lower().endswith((".jpg", ".jpeg", ".png"))]
         self.images = sorted(self.images)
         self.gts = sorted(self.gts)
         self.edges = sorted(self.edges)
@@ -116,9 +128,11 @@ class PolypObjDataset(data.Dataset):
     def __getitem__(self, index):
         image = self.rgb_loader(self.images[index])
         gt = self.binary_loader(self.gts[index])
-        edge = cv2.imread(self.edges[index], cv2.IMREAD_GRAYSCALE)
+        edge = imread_unicode(self.edges[index], cv2.IMREAD_GRAYSCALE)
+        if edge is None:
+            raise FileNotFoundError(f"cannot read edge map: {self.edges[index]}")
         edge = cv2.dilate(edge, self.kernel, iterations=1)
-        edge = Image.fromarray(edge)  
+        edge = Image.fromarray(edge)
 
         image, gt, edge = cv_random_flip(image, gt, edge)
         image, gt, edge = randomCrop(image, gt, edge)

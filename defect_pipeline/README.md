@@ -125,6 +125,8 @@ D:/tyhn/fedef_data/
 说明：
 
 - 默认创建软链接；如果输出文件系统不支持软链接，请使用 `--copy`。
+- 图像读写使用内存解码/编码（`cv2.imdecode` / `cv2.imencode`），因此支持中文等
+  非 ASCII 文件名，无需重命名数据集。
 - 由框生成的 mask 是矩形近似，不是真实缺陷轮廓。它适合作为 FEDER 首轮微调的
   基线，但与 `GT/` 计算的像素级 Dice/IoU 只能衡量与矩形框的重合度。如有
   多边形或像素级标注，可以直接用真实 mask 替换 `GT/`，并按需重新生成
@@ -138,7 +140,8 @@ python Train.py --epoch 160 --lr 1e-4 --batchsize 36 --trainsize 384 --train_roo
 
 `--train_root` 和 `--val_root` 指向上一步生成的分割根目录；脚本会自行拼接
 `Imgs/`、`GT/` 和 `Edge/`。`--save_path` 必须以 `/` 结尾，因为脚本直接进行
-字符串拼接。
+字符串拼接。训练数据加载器同时接受 `.jpg`、`.jpeg`、`.png` 和 `.bmp` 图像，
+中文文件名可以直接使用。
 
 训练过程中会生成：
 
