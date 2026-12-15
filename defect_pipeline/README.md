@@ -55,10 +55,10 @@ python Train.py \
   --save_path D:/tyhn/snapshot/fedef_fabric/
 ```
 
-`Train.py` currently hard-codes `device_ids = [0, 1]`; use two visible GPUs or
-adjust that line for a single-GPU run. The generated `Edge/` maps are
-morphological gradients of the box masks; they are useful for a first run but
-are not true defect contours.
+`Train.py` derives `device_ids` from `--gpu_id`; for a single GPU use
+`--gpu_id 0`, and for two GPUs use `--gpu_id 0,1`. The generated `Edge/` maps
+are morphological gradients of the box masks; they are useful for a first run
+but are not true defect contours.
 
 ## 3. Train the 19-class classifier
 

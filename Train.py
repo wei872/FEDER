@@ -168,7 +168,7 @@ if __name__ == '__main__':
     parser.add_argument('--decay_rate', type=float, default=0.1, help='decay rate of learning rate')
     parser.add_argument('--decay_epoch', type=int, default=80, help='every n epochs decay learning rate')
     parser.add_argument('--load', type=str, default=None, help='train from checkpoints')
-    parser.add_argument('--gpu_id', type=str, default='4,5', help='train use gpu')
+    parser.add_argument('--gpu_id', type=str, default='0', help='train use gpu, e.g. 0 or 0,1')
     parser.add_argument('--train_root', type=str, default='/data0/hcm/dataset/COD/TrainDataset/',
                         help='the training rgb images root')
     parser.add_argument('--val_root', type=str, default='/data0/hcm/dataset/COD/TestDataset/COD10K/',
@@ -179,11 +179,14 @@ if __name__ == '__main__':
 
 
     os.environ["CUDA_VISIBLE_DEVICES"] = opt.gpu_id
-    print('USE GPU 2,3')
+    print(f"USE GPU {opt.gpu_id}")
     cudnn.benchmark = True
 
     # build the model
-    device_ids = [0,1] # if you want to use more gpus than 2, you shoule change it just like when use opt.gpu_id='1,2,6,8' , device_ids = [0,1,2,3]
+    # DataParallel indices refer to the GPUs visible through CUDA_VISIBLE_DEVICES.
+    # For example, --gpu_id 0,1 selects two visible devices and uses indices [0, 1].
+    visible_gpu_count = len([gpu for gpu in opt.gpu_id.split(",") if gpu.strip()])
+    device_ids = list(range(visible_gpu_count))
     model = torch.nn.DataParallel(Network(channels=96), device_ids=device_ids)
     model = model.cuda(device=device_ids[0])
 

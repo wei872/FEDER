@@ -6,7 +6,7 @@ import cv2
 from lib.Network import Network
 from utils.data_val import test_dataset
 
-os.environ["CUDA_VISIBLE_DEVICES"] = '1'
+os.environ["CUDA_VISIBLE_DEVICES"] = '0'
 
 parser = argparse.ArgumentParser()
 parser.add_argument('--testsize', type=int, default=384, help='testing size') # 
